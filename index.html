@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chore Problem Tracker</title>
+  <style>
+    :root {
+      --bg: #f5f2ea;
+      --card-bg: #ffffff;
+      --card-border: #e6dfd3;
+      --text: #26231f;
+      --text-muted: #736b5e;
+      --border: #dcd4c5;
+      --primary: #c2410c;
+      --primary-hover: #9a3412;
+      --primary-subtle: #ffedd5;
+      --radius: 14px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 3px rgba(38, 35, 31, 0.05);
+      --shadow-md: 0 6px 18px -3px rgba(38, 35, 31, 0.07), 0 2px 6px -1px rgba(38, 35, 31, 0.04);
+      --shadow-lg: 0 14px 28px -5px rgba(38, 35, 31, 0.1), 0 6px 12px -2px rgba(38, 35, 31, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(#ded7c8 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: var(--text);
+      line-height: 1.5;
+      padding: 2.5rem 1rem 4rem;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.75rem;
+    }
+
+    /* Header styling */
+    header {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .header-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background-color: #ede7da;
+      border: 1px solid #ded5c2;
+      color: #615748;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+    }
+
+    header h1 {
+      font-size: 2.15rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: #1c1917;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.975rem;
+      max-width: 480px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 1.6rem;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--card-border);
+    }
+
+    /* Form */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    @media (max-width: 560px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #3b352b;
+      letter-spacing: 0.01em;
+    }
+
+    input[type="text"],
+    textarea,
+    select {
+      width: 100%;
+      padding: 0.7rem 0.9rem;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.95rem;
+      font-family: inherit;
+      color: var(--text);
+      background-color: #faf9f6;
+      transition: all 0.15s ease;
+    }
+
+    input[type="text"]:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+      background-color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(194, 65, 12, 0.18);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    button.btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      width: 100%;
+      padding: 0.8rem 1.25rem;
+      background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%);
+      color: #ffffff;
+      font-size: 0.975rem;
+      font-weight: 700;
+      border: none;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(194, 65, 12, 0.25);
+      transition: all 0.15s ease;
+    }
+
+    button.btn-primary:hover {
+      background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(194, 65, 12, 0.32);
+    }
+
+    button.btn-primary:active {
+      transform: translateY(0);
+    }
+
+    /* Visually hidden for accessibility */
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Search Bar */
+    .search-container {
+      margin-bottom: 0.85rem;
+    }
+
+    .search-input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input-wrapper .search-icon {
+      position: absolute;
+      left: 0.85rem;
+      width: 17px;
+      height: 17px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input-wrapper input[type="text"] {
+      padding-left: 2.4rem;
+      padding-right: 2.25rem;
+      background-color: var(--card-bg);
+      border-radius: var(--radius-sm);
+    }
+
+    .search-clear-btn {
+      position: absolute;
+      right: 0.65rem;
+      background: #ede8dc;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      font-size: 0.725rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+      line-height: 1;
+    }
+
+    .search-clear-btn:hover {
+      background: #ded5c2;
+      color: var(--text);
+    }
+
+    /* Search match highlight */
+    mark.highlight {
+      background-color: #fed7aa;
+      color: #9a3412;
+      border-radius: 2px;
+      padding: 0.05rem 0.2rem;
+    }
+
+    /* Filters Grouping */
+    .filters-container {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    /* Filter Bar */
+    .filters-section {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .filters-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .filter-chip {
+      background: #ede8dc;
+      border: 1px solid #ded5c2;
+      color: #4a4235;
+      padding: 0.3rem 0.65rem;
+      border-radius: 9999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: all 0.12s ease;
+    }
+
+    .filter-chip:hover {
+      background: #e2dbcd;
+    }
+
+    .filter-chip.active {
+      background: #26231f;
+      border-color: #26231f;
+      color: #ffffff;
+    }
+
+    .chip-count {
+      opacity: 0.75;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+
+    /* List section */
+    .list-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 0.5rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .list-header h2 {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #1c1917;
+    }
+
+    .badge-counter {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.2rem 0.6rem;
+      background-color: #e5ded0;
+      color: #3b352b;
+      font-size: 0.775rem;
+      font-weight: 700;
+      border-radius: 9999px;
+    }
+
+    .problem-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      list-style: none;
+    }
+
+    /* Problem Card Items */
+    .problem-item {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 1.3rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      position: relative;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      border-left-width: 5px;
+    }
+
+    .problem-item:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .problem-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .problem-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #1c1917;
+      word-break: break-word;
+      line-height: 1.35;
+    }
+
+    .btn-delete {
+      background: transparent;
+      border: 1px solid transparent;
+      color: #a8a093;
+      cursor: pointer;
+      padding: 0.25rem 0.5rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border-radius: 6px;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .btn-delete:hover {
+      color: #dc2626;
+      background-color: #fee2e2;
+      border-color: #fecaca;
+    }
+
+    .problem-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Category Badges */
+    .cat-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.22rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.775rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .cat-kitchen {
+      background-color: #fff7ed;
+      color: #c2410c;
+      border-color: #fed7aa;
+    }
+
+    .cat-laundry {
+      background-color: #eff6ff;
+      color: #1d4ed8;
+      border-color: #bfdbfe;
+    }
+
+    .cat-cleaning {
+      background-color: #ecfdf5;
+      color: #047857;
+      border-color: #a7f3d0;
+    }
+
+    .cat-maintenance {
+      background-color: #fefce8;
+      color: #a16207;
+      border-color: #fef08a;
+    }
+
+    .cat-yard {
+      background-color: #f7fee7;
+      color: #3f6212;
+      border-color: #d9f99d;
+    }
+
+    .cat-organization {
+      background-color: #faf5ff;
+      color: #7e22ce;
+      border-color: #e9d5ff;
+    }
+
+    .cat-errands {
+      background-color: #fff1f2;
+      color: #be123c;
+      border-color: #fecdd3;
+    }
+
+    .cat-other {
+      background-color: #f5f5f4;
+      color: #57534e;
+      border-color: #e7e5e4;
+    }
+
+    /* Card accent borders by category */
+    .problem-item.border-kitchen { border-left-color: #ea580c; }
+    .problem-item.border-laundry { border-left-color: #2563eb; }
+    .problem-item.border-cleaning { border-left-color: #059669; }
+    .problem-item.border-maintenance { border-left-color: #ca8a04; }
+    .problem-item.border-yard { border-left-color: #65a30d; }
+    .problem-item.border-organization { border-left-color: #9333ea; }
+    .problem-item.border-errands { border-left-color: #e11d48; }
+    .problem-item.border-other { border-left-color: #78716c; }
+
+    /* Status Selector Badge */
+    .status-select {
+      font-family: inherit;
+      font-size: 0.775rem;
+      font-weight: 700;
+      padding: 0.22rem 1.6rem 0.22rem 0.65rem;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      background-repeat: no-repeat;
+      background-position: right 0.45rem center;
+      background-size: 8px 8px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23666'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2.5' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+      transition: all 0.15s ease;
+    }
+
+    .status-select:focus {
+      outline: none;
+      box-shadow: 0 0 0 2px rgba(194, 65, 12, 0.25);
+    }
+
+    .status-select.status-open {
+      background-color: #fffbeb;
+      color: #b45309;
+      border-color: #fde68a;
+    }
+
+    .status-select.status-in_progress {
+      background-color: #eff6ff;
+      color: #1d4ed8;
+      border-color: #bfdbfe;
+    }
+
+    .status-select.status-solved {
+      background-color: #f0fdf4;
+      color: #15803d;
+      border-color: #bbf7d0;
+    }
+
+    /* Frequency Badges */
+    .freq-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      border: 1px solid transparent;
+    }
+
+    .freq-daily {
+      background-color: #fef2f2;
+      color: #b91c1c;
+      border-color: #fecaca;
+    }
+
+    .freq-weekly {
+      background-color: #fffbeb;
+      color: #b45309;
+      border-color: #fde68a;
+    }
+
+    .freq-monthly {
+      background-color: #f0fdf4;
+      color: #15803d;
+      border-color: #bbf7d0;
+    }
+
+    .freq-rarely {
+      background-color: #f5f5f4;
+      color: #57534e;
+      border-color: #e7e5e4;
+    }
+
+    /* Timestamp Badge */
+    .timestamp-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background-color: #faf9f6;
+      color: #736b5e;
+      padding: 0.2rem 0.55rem;
+      border: 1px solid #e7dfd3;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      margin-left: auto;
+    }
+
+    .timestamp-badge svg {
+      width: 12px;
+      height: 12px;
+      stroke: #8c8273;
+    }
+
+    .problem-desc {
+      color: #443e35;
+      font-size: 0.935rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      background: #faf8f4;
+      padding: 0.65rem 0.85rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid #ede7db;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1.5rem;
+      color: var(--text-muted);
+      background: var(--card-bg);
+      border: 2px dashed #ded6c6;
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .empty-icon {
+      font-size: 2.2rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .empty-state h3 {
+      font-size: 1.1rem;
+      color: #26231f;
+      font-weight: 700;
+    }
+
+    .empty-state p {
+      font-size: 0.9rem;
+      max-width: 360px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-pill">🧹 Chore & Friction Journal</div>
+      <h1>Chore Problem Tracker</h1>
+      <p>Spot friction, broken routines, and annoying chores throughout your day so you can eliminate them.</p>
+    </header>
+
+    <div class="card">
+      <form id="problem-form">
+        <div class="form-group">
+          <label for="title">Problem Title *</label>
+          <input type="text" id="title" placeholder="e.g. Dish drying rack overflows after dinner" required autocomplete="off">
+        </div>
+
+        <div class="form-group">
+          <label for="description">Description & Context</label>
+          <textarea id="description" placeholder="Why does this happen? What makes it annoying or slow?"></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="category">Chore Category</label>
+            <select id="category">
+              <option value="kitchen">🍳 Kitchen & Cooking</option>
+              <option value="cleaning">🧹 Cleaning & Floors</option>
+              <option value="laundry">🧺 Laundry & Clothes</option>
+              <option value="maintenance">🛠️ Maintenance & Repairs</option>
+              <option value="yard">🪴 Yard & Plants</option>
+              <option value="organization">📦 Organization & Clutter</option>
+              <option value="errands">🛒 Errands & Supplies</option>
+              <option value="other">📋 Other Chores</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="frequency">How Often?</label>
+            <select id="frequency">
+              <option value="daily">Daily</option>
+              <option value="weekly">Weekly</option>
+              <option value="monthly">Monthly</option>
+              <option value="rarely">Rarely</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          Log Chore Problem
+        </button>
+      </form>
+    </div>
+
+    <section>
+      <div class="search-container">
+        <label for="search-input" class="visually-hidden">Search problems by title</label>
+        <div class="search-input-wrapper">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="text"
+            id="search-input"
+            placeholder="Search problems by title..."
+            autocomplete="off"
+            spellcheck="false"
+          >
+          <button
+            type="button"
+            id="search-clear-btn"
+            class="search-clear-btn"
+            aria-label="Clear search"
+            title="Clear search"
+            style="display: none;"
+          >✕</button>
+        </div>
+      </div>
+
+      <div class="filters-container">
+        <div class="filters-section">
+          <span class="filters-title">Filter by Status:</span>
+          <div class="filter-chips" id="status-chips"></div>
+        </div>
+
+        <div class="filters-section">
+          <span class="filters-title">Filter by Chore Category:</span>
+          <div class="filter-chips" id="filter-chips"></div>
+        </div>
+      </div>
+
+      <div class="list-header">
+        <h2>Logged Problems</h2>
+        <span class="badge-counter" id="count-badge">0 problems</span>
+      </div>
+
+      <ul class="problem-list" id="problem-list"></ul>
+
+      <div class="empty-state" id="empty-state" style="display: none;">
+        <div class="empty-icon">✨</div>
+        <h3 id="empty-title">All clear!</h3>
+        <p id="empty-desc">No chore problems logged yet. Add one above when you notice a snag or annoyance!</p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'problem_tracker_items';
+
+    const CATEGORIES = {
+      kitchen: { label: 'Kitchen', emoji: '🍳', class: 'cat-kitchen' },
+      cleaning: { label: 'Cleaning', emoji: '🧹', class: 'cat-cleaning' },
+      laundry: { label: 'Laundry', emoji: '🧺', class: 'cat-laundry' },
+      maintenance: { label: 'Maintenance', emoji: '🛠️', class: 'cat-maintenance' },
+      yard: { label: 'Yard', emoji: '🪴', class: 'cat-yard' },
+      organization: { label: 'Organization', emoji: '📦', class: 'cat-organization' },
+      errands: { label: 'Errands', emoji: '🛒', class: 'cat-errands' },
+      other: { label: 'Other', emoji: '📋', class: 'cat-other' }
+    };
+
+    const STATUSES = {
+      open: { label: 'Open', emoji: '⭕' },
+      in_progress: { label: 'In Progress', emoji: '⏳' },
+      solved: { label: 'Solved', emoji: '✅' }
+    };
+
+    let activeFilter = 'all';
+    let activeStatusFilter = 'all';
+    let searchQuery = '';
+
+    const form = document.getElementById('problem-form');
+    const titleInput = document.getElementById('title');
+    const descInput = document.getElementById('description');
+    const categoryInput = document.getElementById('category');
+    const freqInput = document.getElementById('frequency');
+    const listElement = document.getElementById('problem-list');
+    const countBadge = document.getElementById('count-badge');
+    const emptyState = document.getElementById('empty-state');
+    const emptyTitle = document.getElementById('empty-title');
+    const emptyDesc = document.getElementById('empty-desc');
+    const statusChipsContainer = document.getElementById('status-chips');
+    const filterChipsContainer = document.getElementById('filter-chips');
+    const searchInput = document.getElementById('search-input');
+    const searchClearBtn = document.getElementById('search-clear-btn');
+
+    function loadProblems() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const problems = raw ? JSON.parse(raw) : [];
+        return problems.map(p => ({
+          ...p,
+          status: p.status || 'open'
+        }));
+      } catch (err) {
+        console.error('Failed to parse problems from localStorage', err);
+        return [];
+      }
+    }
+
+    function saveProblems(problems) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(problems));
+      } catch (err) {
+        console.error('Failed to save problems to localStorage', err);
+      }
+    }
+
+    function getRelativeTime(date) {
+      const diffMs = Date.now() - date.getTime();
+      const diffSec = Math.floor(diffMs / 1000);
+      const diffMin = Math.floor(diffSec / 60);
+      const diffHour = Math.floor(diffMin / 60);
+      const diffDay = Math.floor(diffHour / 24);
+
+      if (diffSec < 45) return 'Just now';
+      if (diffMin === 1) return '1 min ago';
+      if (diffMin < 60) return `${diffMin}m ago`;
+      if (diffHour === 1) return '1h ago';
+      if (diffHour < 24) return `${diffHour}h ago`;
+      if (diffDay === 1) return 'Yesterday';
+      return `${diffDay}d ago`;
+    }
+
+    function formatTimestamp(isoString) {
+      if (!isoString) return '';
+      const date = new Date(isoString);
+      if (isNaN(date.getTime())) return '';
+      const formatted = date.toLocaleDateString(undefined, {
+        month: 'short',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit'
+      });
+      return `${formatted} • ${getRelativeTime(date)}`;
+    }
+
+    function renderStatusFilters(problems) {
+      statusChipsContainer.innerHTML = '';
+
+      // All status chip
+      const allChip = document.createElement('button');
+      allChip.type = 'button';
+      allChip.className = `filter-chip ${activeStatusFilter === 'all' ? 'active' : ''}`;
+      allChip.innerHTML = `All <span class="chip-count">(${problems.length})</span>`;
+      allChip.addEventListener('click', () => {
+        activeStatusFilter = 'all';
+        render();
+      });
+      statusChipsContainer.appendChild(allChip);
+
+      // Render status chips: Open, In Progress, Solved
+      Object.keys(STATUSES).forEach(statusKey => {
+        const count = problems.filter(p => (p.status || 'open') === statusKey).length;
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = `filter-chip ${activeStatusFilter === statusKey ? 'active' : ''}`;
+        chip.innerHTML = `${STATUSES[statusKey].emoji} ${STATUSES[statusKey].label} <span class="chip-count">(${count})</span>`;
+        chip.addEventListener('click', () => {
+          activeStatusFilter = statusKey;
+          render();
+        });
+        statusChipsContainer.appendChild(chip);
+      });
+    }
+
+    function renderFilters(problems) {
+      filterChipsContainer.innerHTML = '';
+
+      // All chip
+      const allChip = document.createElement('button');
+      allChip.type = 'button';
+      allChip.className = `filter-chip ${activeFilter === 'all' ? 'active' : ''}`;
+      allChip.innerHTML = `All <span class="chip-count">(${problems.length})</span>`;
+      allChip.addEventListener('click', () => {
+        activeFilter = 'all';
+        render();
+      });
+      filterChipsContainer.appendChild(allChip);
+
+      // Render category chips
+      Object.keys(CATEGORIES).forEach(catKey => {
+        const count = problems.filter(p => (p.category || 'other') === catKey).length;
+        if (count > 0 || activeFilter === catKey) {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = `filter-chip ${activeFilter === catKey ? 'active' : ''}`;
+          chip.innerHTML = `${CATEGORIES[catKey].emoji} ${CATEGORIES[catKey].label} <span class="chip-count">(${count})</span>`;
+          chip.addEventListener('click', () => {
+            activeFilter = catKey;
+            render();
+          });
+          filterChipsContainer.appendChild(chip);
+        }
+      });
+    }
+
+    function updateProblemStatus(id, newStatus) {
+      const problems = loadProblems();
+      const problem = problems.find(item => item.id === id);
+      if (problem) {
+        problem.status = newStatus;
+        saveProblems(problems);
+        render();
+      }
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function escapeRegex(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    function highlightMatch(text, query) {
+      const escapedText = escapeHtml(text);
+      const trimmed = query.trim();
+      if (!trimmed) return escapedText;
+      const regex = new RegExp(`(${escapeRegex(escapeHtml(trimmed))})`, 'gi');
+      return escapedText.replace(regex, '<mark class="highlight">$1</mark>');
+    }
+
+    function render() {
+      const allProblems = loadProblems();
+      renderStatusFilters(allProblems);
+      renderFilters(allProblems);
+
+      const q = searchQuery.trim().toLowerCase();
+
+      const filteredProblems = allProblems.filter((p) => {
+        const status = p.status || 'open';
+        const matchesCategory = activeFilter === 'all' || (p.category || 'other') === activeFilter;
+        const matchesStatus = activeStatusFilter === 'all' || status === activeStatusFilter;
+        const matchesSearch = !q || (p.title && p.title.toLowerCase().includes(q));
+        return matchesCategory && matchesStatus && matchesSearch;
+      });
+
+      countBadge.textContent = `${filteredProblems.length} ${filteredProblems.length === 1 ? 'problem' : 'problems'}`;
+      listElement.innerHTML = '';
+
+      if (filteredProblems.length === 0) {
+        emptyState.style.display = 'flex';
+        if (allProblems.length === 0) {
+          emptyTitle.textContent = 'All clear!';
+          emptyDesc.textContent = 'No chore problems logged yet. Add one above when you notice a snag or annoyance!';
+        } else {
+          emptyTitle.textContent = 'No matching problems';
+          const filters = [];
+          if (activeStatusFilter !== 'all') filters.push(STATUSES[activeStatusFilter]?.label || activeStatusFilter);
+          if (activeFilter !== 'all') filters.push(CATEGORIES[activeFilter]?.label || activeFilter);
+          if (q) filters.push(`"${searchQuery.trim()}"`);
+          emptyDesc.textContent = `No problems matching ${filters.join(' + ')}. Try clearing your search or switching filter tabs!`;
+        }
+        return;
+      }
+
+      emptyState.style.display = 'none';
+
+      filteredProblems.forEach((problem) => {
+        const item = document.createElement('li');
+        const catKey = (problem.category || 'other').toLowerCase();
+        const catInfo = CATEGORIES[catKey] || CATEGORIES.other;
+        const status = problem.status || 'open';
+
+        item.className = `problem-item border-${catKey}`;
+
+        // Header
+        const headerDiv = document.createElement('div');
+        headerDiv.className = 'problem-header';
+
+        const titleHeading = document.createElement('h3');
+        titleHeading.className = 'problem-title';
+        titleHeading.innerHTML = highlightMatch(problem.title || '', q);
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.className = 'btn-delete';
+        deleteBtn.textContent = '✕ Delete';
+        deleteBtn.title = 'Delete problem';
+        deleteBtn.addEventListener('click', () => deleteProblem(problem.id));
+
+        headerDiv.appendChild(titleHeading);
+        headerDiv.appendChild(deleteBtn);
+        item.appendChild(headerDiv);
+
+        // Meta tags
+        const createdAt = problem.createdAt || (problem.id && !isNaN(Number(problem.id)) ? new Date(Number(problem.id)).toISOString() : new Date().toISOString());
+        const freq = (problem.frequency || 'daily').toLowerCase();
+        const freqLabel = freq.charAt(0).toUpperCase() + freq.slice(1);
+
+        const metaDiv = document.createElement('div');
+        metaDiv.className = 'problem-meta';
+
+        // Interactive Status Badge & Selector
+        const statusSelect = document.createElement('select');
+        statusSelect.className = `status-select status-${status}`;
+        statusSelect.title = 'Change status';
+        statusSelect.setAttribute('aria-label', `Status: ${STATUSES[status]?.label || status}`);
+        Object.keys(STATUSES).forEach(sKey => {
+          const opt = document.createElement('option');
+          opt.value = sKey;
+          opt.textContent = `${STATUSES[sKey].emoji} ${STATUSES[sKey].label}`;
+          if (sKey === status) opt.selected = true;
+          statusSelect.appendChild(opt);
+        });
+        statusSelect.addEventListener('change', (e) => {
+          updateProblemStatus(problem.id, e.target.value);
+        });
+        metaDiv.appendChild(statusSelect);
+
+        // Category & Frequency Badges
+        const otherBadges = document.createElement('span');
+        otherBadges.innerHTML = `
+          <span class="cat-badge ${catInfo.class}">
+            ${catInfo.emoji} ${catInfo.label}
+          </span>
+          <span class="freq-badge freq-${freq}">
+            ${freqLabel}
+          </span>
+        `;
+        metaDiv.appendChild(otherBadges);
+
+        // Timestamp Badge
+        const timestampSpan = document.createElement('span');
+        timestampSpan.className = 'timestamp-badge';
+        timestampSpan.innerHTML = `
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          Captured: ${formatTimestamp(createdAt)}
+        `;
+        metaDiv.appendChild(timestampSpan);
+        item.appendChild(metaDiv);
+
+        // Description
+        if (problem.description && problem.description.trim() !== '') {
+          const descP = document.createElement('p');
+          descP.className = 'problem-desc';
+          descP.textContent = problem.description;
+          item.appendChild(descP);
+        }
+
+        listElement.appendChild(item);
+      });
+    }
+
+    function addProblem(event) {
+      event.preventDefault();
+      const title = titleInput.value.trim();
+      const description = descInput.value.trim();
+      const category = categoryInput.value;
+      const frequency = freqInput.value;
+
+      if (!title) return;
+
+      const newProblem = {
+        id: Date.now().toString(),
+        title,
+        description,
+        category,
+        frequency,
+        status: 'open',
+        createdAt: new Date().toISOString()
+      };
+
+      const problems = loadProblems();
+      problems.unshift(newProblem); // newest first
+      saveProblems(problems);
+
+      form.reset();
+      titleInput.focus();
+      render();
+    }
+
+    function deleteProblem(id) {
+      const problems = loadProblems().filter(item => item.id !== id);
+      saveProblems(problems);
+      render();
+    }
+
+    // Search events
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      searchClearBtn.style.display = searchQuery ? 'flex' : 'none';
+      render();
+    });
+
+    searchClearBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      searchQuery = '';
+      searchClearBtn.style.display = 'none';
+      searchInput.focus();
+      render();
+    });
+
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        searchInput.value = '';
+        searchQuery = '';
+        searchClearBtn.style.display = 'none';
+        render();
+      }
+    });
+
+    form.addEventListener('submit', addProblem);
+
+    // Initial render on page load
+    render();
+  </script>
+</body>
+</html>
