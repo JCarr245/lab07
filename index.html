@@ -4,14 +4,47 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Chore Problem Tracker</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('problem_tracker_theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme = saved === 'dark' || saved === 'light' ? saved : (prefersDark ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {}
+    })();
+  </script>
   <style>
     :root {
+      color-scheme: light;
       --bg: #f5f2ea;
+      --bg-dot: #ded7c8;
       --card-bg: #ffffff;
       --card-border: #e6dfd3;
+      --subtle-bg: #faf9f6;
+      --subtle-bg-alt: #faf8f4;
+      --subtle-border: #ede7db;
+      --heading: #1c1917;
       --text: #26231f;
+      --text-body: #443e35;
+      --text-label: #3b352b;
       --text-muted: #736b5e;
       --border: #dcd4c5;
+      --pill-bg: #ede7da;
+      --pill-border: #ded5c2;
+      --pill-text: #615748;
+      --chip-bg: #ede8dc;
+      --chip-hover: #e2dbcd;
+      --chip-border: #ded5c2;
+      --chip-text: #4a4235;
+      --chip-active-bg: #26231f;
+      --chip-active-text: #ffffff;
+      --badge-bg: #e5ded0;
+      --badge-text: #3b352b;
+      --input-focus-bg: #ffffff;
+      --empty-border: #ded6c6;
+      --highlight-bg: #fed7aa;
+      --highlight-text: #9a3412;
       --primary: #c2410c;
       --primary-hover: #9a3412;
       --primary-subtle: #ffedd5;
@@ -20,6 +53,44 @@
       --shadow-sm: 0 1px 3px rgba(38, 35, 31, 0.05);
       --shadow-md: 0 6px 18px -3px rgba(38, 35, 31, 0.07), 0 2px 6px -1px rgba(38, 35, 31, 0.04);
       --shadow-lg: 0 14px 28px -5px rgba(38, 35, 31, 0.1), 0 6px 12px -2px rgba(38, 35, 31, 0.05);
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #161412;
+      --bg-dot: #2b2722;
+      --card-bg: #211e1a;
+      --card-border: #36312a;
+      --subtle-bg: #1a1714;
+      --subtle-bg-alt: #1b1815;
+      --subtle-border: #302b25;
+      --heading: #f5f2ea;
+      --text: #eae4d8;
+      --text-body: #cfc7b8;
+      --text-label: #d6cfc2;
+      --text-muted: #a39a8b;
+      --border: #3e3830;
+      --pill-bg: #2a2620;
+      --pill-border: #3d372f;
+      --pill-text: #cfc7b8;
+      --chip-bg: #2a2620;
+      --chip-hover: #353029;
+      --chip-border: #3d372f;
+      --chip-text: #d6cfc2;
+      --chip-active-bg: #f5f2ea;
+      --chip-active-text: #1c1917;
+      --badge-bg: #2f2a24;
+      --badge-text: #d6cfc2;
+      --input-focus-bg: #25211d;
+      --empty-border: #3e3830;
+      --highlight-bg: #9a3412;
+      --highlight-text: #ffedd5;
+      --primary: #ea580c;
+      --primary-hover: #f97316;
+      --primary-subtle: rgba(234, 88, 12, 0.18);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 6px 18px -3px rgba(0, 0, 0, 0.45), 0 2px 6px -1px rgba(0, 0, 0, 0.3);
+      --shadow-lg: 0 14px 28px -5px rgba(0, 0, 0, 0.55), 0 6px 12px -2px rgba(0, 0, 0, 0.35);
     }
 
     * {
@@ -31,12 +102,13 @@
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background-color: var(--bg);
-      background-image: radial-gradient(#ded7c8 1px, transparent 1px);
+      background-image: radial-gradient(var(--bg-dot) 1px, transparent 1px);
       background-size: 20px 20px;
       color: var(--text);
       line-height: 1.5;
       padding: 2.5rem 1rem 4rem;
       min-height: 100vh;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     .container {
@@ -56,13 +128,24 @@
       gap: 0.5rem;
     }
 
+    .header-top {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.15rem;
+    }
+
     .header-pill {
+      grid-column: 2;
+      justify-self: center;
       display: inline-flex;
       align-items: center;
       gap: 0.4rem;
-      background-color: #ede7da;
-      border: 1px solid #ded5c2;
-      color: #615748;
+      background-color: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+      color: var(--pill-text);
       font-size: 0.78rem;
       font-weight: 700;
       letter-spacing: 0.04em;
@@ -71,11 +154,49 @@
       border-radius: 9999px;
     }
 
+    .theme-toggle {
+      grid-column: 3;
+      justify-self: end;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background-color: var(--card-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.35rem 0.75rem;
+      border-radius: 9999px;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .theme-toggle:hover {
+      background-color: var(--pill-bg);
+      transform: translateY(-1px);
+    }
+
+    .theme-toggle:focus-visible {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(194, 65, 12, 0.25);
+    }
+
+    @media (max-width: 560px) {
+      .header-top {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+      }
+    }
+
     header h1 {
       font-size: 2.15rem;
       font-weight: 800;
       letter-spacing: -0.025em;
-      color: #1c1917;
+      color: var(--heading);
     }
 
     header p {
@@ -116,7 +237,7 @@
     label {
       font-size: 0.85rem;
       font-weight: 700;
-      color: #3b352b;
+      color: var(--text-label);
       letter-spacing: 0.01em;
     }
 
@@ -130,7 +251,7 @@
       font-size: 0.95rem;
       font-family: inherit;
       color: var(--text);
-      background-color: #faf9f6;
+      background-color: var(--subtle-bg);
       transition: all 0.15s ease;
     }
 
@@ -138,7 +259,7 @@
     textarea:focus,
     select:focus {
       outline: none;
-      background-color: #ffffff;
+      background-color: var(--input-focus-bg);
       border-color: var(--primary);
       box-shadow: 0 0 0 3px rgba(194, 65, 12, 0.18);
     }
@@ -219,7 +340,7 @@
     .search-clear-btn {
       position: absolute;
       right: 0.65rem;
-      background: #ede8dc;
+      background: var(--chip-bg);
       border: none;
       color: var(--text-muted);
       cursor: pointer;
@@ -236,14 +357,14 @@
     }
 
     .search-clear-btn:hover {
-      background: #ded5c2;
+      background: var(--chip-hover);
       color: var(--text);
     }
 
     /* Search match highlight */
     mark.highlight {
-      background-color: #fed7aa;
-      color: #9a3412;
+      background-color: var(--highlight-bg);
+      color: var(--highlight-text);
       border-radius: 2px;
       padding: 0.05rem 0.2rem;
     }
@@ -277,9 +398,9 @@
     }
 
     .filter-chip {
-      background: #ede8dc;
-      border: 1px solid #ded5c2;
-      color: #4a4235;
+      background: var(--chip-bg);
+      border: 1px solid var(--chip-border);
+      color: var(--chip-text);
       padding: 0.3rem 0.65rem;
       border-radius: 9999px;
       font-size: 0.8rem;
@@ -292,13 +413,13 @@
     }
 
     .filter-chip:hover {
-      background: #e2dbcd;
+      background: var(--chip-hover);
     }
 
     .filter-chip.active {
-      background: #26231f;
-      border-color: #26231f;
-      color: #ffffff;
+      background: var(--chip-active-bg);
+      border-color: var(--chip-active-bg);
+      color: var(--chip-active-text);
     }
 
     .chip-count {
@@ -319,15 +440,15 @@
     .list-header h2 {
       font-size: 1.3rem;
       font-weight: 800;
-      color: #1c1917;
+      color: var(--heading);
     }
 
     .badge-counter {
       display: inline-flex;
       align-items: center;
       padding: 0.2rem 0.6rem;
-      background-color: #e5ded0;
-      color: #3b352b;
+      background-color: var(--badge-bg);
+      color: var(--badge-text);
       font-size: 0.775rem;
       font-weight: 700;
       border-radius: 9999px;
@@ -370,7 +491,7 @@
     .problem-title {
       font-size: 1.1rem;
       font-weight: 700;
-      color: #1c1917;
+      color: var(--heading);
       word-break: break-word;
       line-height: 1.35;
     }
@@ -378,7 +499,7 @@
     .btn-delete {
       background: transparent;
       border: 1px solid transparent;
-      color: #a8a093;
+      color: var(--text-muted);
       cursor: pointer;
       padding: 0.25rem 0.5rem;
       font-size: 0.8rem;
@@ -392,6 +513,12 @@
       color: #dc2626;
       background-color: #fee2e2;
       border-color: #fecaca;
+    }
+
+    [data-theme="dark"] .btn-delete:hover {
+      color: #fca5a5;
+      background-color: rgba(220, 38, 38, 0.18);
+      border-color: rgba(248, 113, 113, 0.35);
     }
 
     .problem-meta {
@@ -553,10 +680,10 @@
       display: inline-flex;
       align-items: center;
       gap: 0.35rem;
-      background-color: #faf9f6;
-      color: #736b5e;
+      background-color: var(--subtle-bg);
+      color: var(--text-muted);
       padding: 0.2rem 0.55rem;
-      border: 1px solid #e7dfd3;
+      border: 1px solid var(--card-border);
       border-radius: 6px;
       font-size: 0.75rem;
       font-weight: 500;
@@ -566,18 +693,18 @@
     .timestamp-badge svg {
       width: 12px;
       height: 12px;
-      stroke: #8c8273;
+      stroke: var(--text-muted);
     }
 
     .problem-desc {
-      color: #443e35;
+      color: var(--text-body);
       font-size: 0.935rem;
       white-space: pre-wrap;
       word-break: break-word;
-      background: #faf8f4;
+      background: var(--subtle-bg-alt);
       padding: 0.65rem 0.85rem;
       border-radius: var(--radius-sm);
-      border: 1px solid #ede7db;
+      border: 1px solid var(--subtle-border);
     }
 
     .empty-state {
@@ -585,7 +712,7 @@
       padding: 3rem 1.5rem;
       color: var(--text-muted);
       background: var(--card-bg);
-      border: 2px dashed #ded6c6;
+      border: 2px dashed var(--empty-border);
       border-radius: var(--radius);
       display: flex;
       flex-direction: column;
@@ -600,7 +727,7 @@
 
     .empty-state h3 {
       font-size: 1.1rem;
-      color: #26231f;
+      color: var(--heading);
       font-weight: 700;
     }
 
@@ -608,12 +735,47 @@
       font-size: 0.9rem;
       max-width: 360px;
     }
+
+    /* Dark mode badge & status overrides */
+    [data-theme="dark"] .cat-kitchen { background-color: rgba(234, 88, 12, 0.16); color: #fdba74; border-color: rgba(234, 88, 12, 0.35); }
+    [data-theme="dark"] .cat-laundry { background-color: rgba(37, 99, 235, 0.16); color: #93c5fd; border-color: rgba(59, 130, 246, 0.35); }
+    [data-theme="dark"] .cat-cleaning { background-color: rgba(5, 150, 105, 0.16); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.35); }
+    [data-theme="dark"] .cat-maintenance { background-color: rgba(202, 138, 4, 0.16); color: #fde047; border-color: rgba(234, 179, 8, 0.35); }
+    [data-theme="dark"] .cat-yard { background-color: rgba(101, 163, 13, 0.16); color: #bef264; border-color: rgba(132, 204, 22, 0.35); }
+    [data-theme="dark"] .cat-organization { background-color: rgba(147, 51, 234, 0.16); color: #d8b4fe; border-color: rgba(168, 85, 247, 0.35); }
+    [data-theme="dark"] .cat-errands { background-color: rgba(225, 29, 72, 0.16); color: #fda4af; border-color: rgba(244, 63, 94, 0.35); }
+    [data-theme="dark"] .cat-other { background-color: rgba(120, 113, 108, 0.2); color: #d6d3d1; border-color: rgba(168, 162, 158, 0.3); }
+
+    [data-theme="dark"] .status-select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23d6cfc2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2.5' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+    }
+    [data-theme="dark"] .status-select.status-open { background-color: rgba(217, 119, 6, 0.18); color: #fcd34d; border-color: rgba(245, 158, 11, 0.35); }
+    [data-theme="dark"] .status-select.status-in_progress { background-color: rgba(37, 99, 235, 0.18); color: #93c5fd; border-color: rgba(59, 130, 246, 0.35); }
+    [data-theme="dark"] .status-select.status-solved { background-color: rgba(22, 163, 74, 0.18); color: #86efac; border-color: rgba(34, 197, 94, 0.35); }
+
+    [data-theme="dark"] .freq-daily { background-color: rgba(220, 38, 38, 0.18); color: #fca5a5; border-color: rgba(248, 113, 113, 0.35); }
+    [data-theme="dark"] .freq-weekly { background-color: rgba(217, 119, 6, 0.18); color: #fcd34d; border-color: rgba(245, 158, 11, 0.35); }
+    [data-theme="dark"] .freq-monthly { background-color: rgba(22, 163, 74, 0.18); color: #86efac; border-color: rgba(34, 197, 94, 0.35); }
+    [data-theme="dark"] .freq-rarely { background-color: rgba(120, 113, 108, 0.2); color: #d6d3d1; border-color: rgba(168, 162, 158, 0.3); }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <div class="header-pill">🧹 Chore & Friction Journal</div>
+      <div class="header-top">
+        <div class="header-pill">🧹 Chore & Friction Journal</div>
+        <button
+          type="button"
+          id="theme-toggle"
+          class="theme-toggle"
+          aria-label="Switch to dark mode"
+          aria-pressed="false"
+          title="Toggle dark mode"
+        >
+          <span class="theme-toggle-icon" aria-hidden="true">🌙</span>
+          <span class="theme-toggle-label">Dark mode</span>
+        </button>
+      </div>
       <h1>Chore Problem Tracker</h1>
       <p>Spot friction, broken routines, and annoying chores throughout your day so you can eliminate them.</p>
     </header>
@@ -721,6 +883,58 @@
 
   <script>
     const STORAGE_KEY = 'problem_tracker_items';
+    const THEME_STORAGE_KEY = 'problem_tracker_theme';
+
+    const themeToggleBtn = document.getElementById('theme-toggle');
+    const themeToggleIcon = themeToggleBtn.querySelector('.theme-toggle-icon');
+    const themeToggleLabel = themeToggleBtn.querySelector('.theme-toggle-label');
+
+    function getSavedTheme() {
+      try {
+        const saved = localStorage.getItem(THEME_STORAGE_KEY);
+        return saved === 'dark' || saved === 'light' ? saved : null;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function getPreferredTheme() {
+      const saved = getSavedTheme();
+      if (saved) return saved;
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      return prefersDark ? 'dark' : 'light';
+    }
+
+    function applyTheme(theme) {
+      const isDark = theme === 'dark';
+      document.documentElement.setAttribute('data-theme', theme);
+      themeToggleBtn.setAttribute('aria-pressed', String(isDark));
+      themeToggleBtn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+      themeToggleIcon.textContent = isDark ? '☀️' : '🌙';
+      themeToggleLabel.textContent = isDark ? 'Light mode' : 'Dark mode';
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      const next = current === 'dark' ? 'light' : 'dark';
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, next);
+      } catch (err) {
+        console.error('Failed to save theme preference', err);
+      }
+      applyTheme(next);
+    }
+
+    applyTheme(getPreferredTheme());
+    themeToggleBtn.addEventListener('click', toggleTheme);
+
+    if (window.matchMedia) {
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+        if (!getSavedTheme()) {
+          applyTheme(e.matches ? 'dark' : 'light');
+        }
+      });
+    }
 
     const CATEGORIES = {
       kitchen: { label: 'Kitchen', emoji: '🍳', class: 'cat-kitchen' },
