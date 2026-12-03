@@ -84,6 +84,74 @@
       max-width: 480px;
     }
 
+    /* Top summary counters */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.9rem;
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .stat-card--current {
+      border-left: 4px solid #ea580c;
+      background: linear-gradient(135deg, #ffffff 0%, #fffaf5 100%);
+    }
+
+    .stat-card--solved {
+      border-left: 4px solid #16a34a;
+      background: linear-gradient(135deg, #ffffff 0%, #f4fbf6 100%);
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .stat-sublabel {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: 0;
+      color: #8c8273;
+      margin-top: 0.1rem;
+    }
+
+    .stat-value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-card--current .stat-value {
+      color: #c2410c;
+    }
+
+    .stat-card--solved .stat-value {
+      color: #15803d;
+    }
+
+    @media (max-width: 420px) {
+      .stats-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+
     /* Cards */
     .card {
       background: var(--card-bg);
@@ -618,6 +686,23 @@
       <p>Spot friction, broken routines, and annoying chores throughout your day so you can eliminate them.</p>
     </header>
 
+    <section class="stats-bar" aria-label="Problem summary counters" aria-live="polite">
+      <div class="stat-card stat-card--current">
+        <div>
+          <span class="stat-label">Problems Currently</span>
+          <span class="stat-sublabel">Open &amp; in progress</span>
+        </div>
+        <span class="stat-value" id="current-count">0</span>
+      </div>
+      <div class="stat-card stat-card--solved">
+        <div>
+          <span class="stat-label">Problems Solved</span>
+          <span class="stat-sublabel">Marked as solved</span>
+        </div>
+        <span class="stat-value" id="solved-count">0</span>
+      </div>
+    </section>
+
     <div class="card">
       <form id="problem-form">
         <div class="form-group">
@@ -750,6 +835,8 @@
     const freqInput = document.getElementById('frequency');
     const listElement = document.getElementById('problem-list');
     const countBadge = document.getElementById('count-badge');
+    const currentCountEl = document.getElementById('current-count');
+    const solvedCountEl = document.getElementById('solved-count');
     const emptyState = document.getElementById('empty-state');
     const emptyTitle = document.getElementById('empty-title');
     const emptyDesc = document.getElementById('empty-desc');
@@ -901,8 +988,16 @@
       return escapedText.replace(regex, '<mark class="highlight">$1</mark>');
     }
 
+    function updateSummaryCounters(problems) {
+      const solvedCount = problems.filter(p => (p.status || 'open') === 'solved').length;
+      const currentCount = problems.length - solvedCount;
+      currentCountEl.textContent = String(currentCount);
+      solvedCountEl.textContent = String(solvedCount);
+    }
+
     function render() {
       const allProblems = loadProblems();
+      updateSummaryCounters(allProblems);
       renderStatusFilters(allProblems);
       renderFilters(allProblems);
 
